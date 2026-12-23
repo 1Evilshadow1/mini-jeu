@@ -8,8 +8,8 @@
 
 ## 👥 Membres du Groupe
 
-* **Mohamed Aziz Taalouch GrpB**
-* **Aziz Benothmen GrpB**
+* **Mohamed Aziz Taalouch**
+* **Aziz BenOthmen**
 
 ---
 
