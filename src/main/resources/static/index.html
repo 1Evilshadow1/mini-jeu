@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Game - Spring Boot</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="game-panel">
+      <h1 id="game-title">Space Game</h1>
+      <canvas id="game" width="600" height="550"></canvas>
+      <p class="controls" id="controls">ENTREE : jouer | Fleches : bouger | ESPACE : tirer | 1 : double tir | 2 : tir puissant</p>
+    </section>
+
+    <aside class="side-panel">
+      <div class="card">
+        <h2>Partie en cours</h2>
+        <p id="score">Score : 0</p>
+        <p id="weapon">Arme : Simple</p>
+        <label for="player-name">Joueur</label>
+        <input id="player-name" type="text" maxlength="20" placeholder="Ton pseudo" value="Joueur">
+        <p id="status" class="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>Meilleurs scores</h2>
+        <table class="leaderboard">
+          <thead>
+            <tr><th>Joueur</th><th>Score</th><th>Date</th></tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Design patterns</h2>
+        <ul class="patterns">
+          <li><strong>State</strong> : chaque ecran est une classe (Menu / Jeu / Fin)</li>
+          <li><strong>Factory Method</strong> : la sous-classe choisit l'alien cree</li>
+          <li><strong>Composite</strong> : la vague se manipule comme un seul alien</li>
+          <li><strong>Decorator</strong> : les bonus d'arme s'empilent en cours de jeu</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
