@@ -1,60 +1,55 @@
-# 🚀 Space Game - Projet Design Patterns (Spring Boot)
+# 🚀 Space Invaders - Projet Design Patterns
 
-> **Module** : Design Patterns / Back-End Java
+> **Module** : Design Patterns
 > **Année Universitaire** : 2025 - 2026
-> **Langage** : Java (Spring Boot) + JavaScript (HTML5 Canvas)
+> **Langage** : Java (JavaFX)
 
 ---
 
 ## 👥 Membres du Groupe
 
-* **À compléter — Nom Prénom GrpX**
-* **À compléter — Nom Prénom GrpX**
+* **Mohamed Aziz Taalouch GrpB**
+* **Aziz Benothmen GrpB**
 
 ---
 
 ## 📝 Description du Projet
 
-Ce projet est une réimplémentation complète du jeu d'arcade **Space Invaders**, migrée en **application web Spring Boot**. L'objectif principal est la mise en pratique de l'architecture logicielle orientée objet et l'utilisation pertinente de **Design Patterns** pour résoudre des problèmes de conception courants (gestion des états, hiérarchie d'objets, création d'entités et extension dynamique).
+Ce projet est une réimplémentation complète du jeu d'arcade **Space Invaders**. L'objectif principal est la mise en pratique de l'architecture logicielle orientée objet et l'utilisation pertinente de **Design Patterns** pour résoudre des problèmes de conception courants (gestion des états, hiérarchie d'objets, création d'entités et extension dynamique).
 
-Le jeu propose une gestion fluide des phases de jeu, des bonus (double tir, tir puissant) appliqués via des décorateurs, une structure d'objets hiérarchique, ainsi qu'un **classement des scores** persisté côté serveur et exposé via une API REST.
+Le jeu propose une gestion fluide des phases de jeu (menu, options, contrôles, partie, pause, victoire, game over), des **PowerUps** appliqués via des décorateurs (Bouclier, Tir rapide, Tir triple, Boost de vitesse), une structure d'objets hiérarchique (Composite) et une **fabrique d'entités** qui centralise la création des objets.
 
-Le serveur Spring Boot sert le client (HTML5 Canvas) et fournit deux services :
-
-* la **configuration du jeu** (dimensions, vitesses, commandes), centralisée dans `application.properties` ;
-* le **classement des meilleurs scores** (API REST), alimenté automatiquement à chaque fin de partie.
-
-> 📌 Le projet est né d'une version **Swing** (`Game`, `GameState`, `Wave`, `Weapon`...) dont la logique a été réécrite en JavaScript pour être jouable dans un navigateur, puis integrated à une base Spring Boot.
+Le projet est accompagné d'un **module serveur Spring Boot** (`server/`) qui expose une API REST de classement des scores : le client JavaFX envoie son score final au serveur, qui conserve les meilleurs scores en mémoire.
 
 ---
 
 ## 🏗️ Architecture & Design Patterns
 
-Le client est structuré autour de **4 Design Patterns majeurs**, situés dans `src/main/resources/static/js/` :
+Le projet est structuré autour de **4 Design Patterns majeurs** situés dans le package `tn.client.space_invaders.patterns` :
 
 ### 1. State Pattern (Patron État)
-* **Localisation :** `js/GameState.js`
-* **Problème :** Gérer les différentes phases du jeu (Menu, En Jeu, Fin de partie) sans utiliser de multiples conditions complexes (`if/else`).
+* **Localisation :** `patterns.state`
+* **Problème :** Gérer les différentes phases du jeu (Menu, En Jeu, Pause, Victoire, Game Over) sans utiliser de multiples conditions complexes (`if/else`).
 * **Solution :** Le contexte (`Game`) délègue le comportement à un objet état actuel.
-* **Implémentation :** Permet de passer fluidement de l'écran `MenuState` à `PlayingState` ou `EndState` via un simple appel à `game.changeState(...)`.
+* **Implémentation :** Permet de passer fluidement de l'écran `MenuState` à `PlayingState` ou `WinState` via un simple appel à `game.changeState(...)` ; chaque état implémente `enter()`, `update()`, `draw()` et `exit()`.
 
 ### 2. Composite Pattern (Patron Composite)
-* **Localisation :** `js/Wave.js` & `js/Enemy.js`
-* **Problème :** Traiter de manière uniforme les objets simples (un alien) et les groupes d'objets (une vague d'alaliens).
-* **Solution :** La classe `Wave` expose exactement les mêmes méthodes que `Alien` (`draw`, `move`, `hit`, `isDead`, `bounds`), ce qui permet de manipuler une feuille ou un nœud composite de la même façon (ex: `army.move(speed, 0)` fait avancer toute l'escouade en un seul appel).
-* **Implémentation :** `Wave` agrège une liste d'aliens et propage chaque appel à ses enfants.
+* **Localisation :** `patterns.composite` & `model.GameComponent`
+* **Problème :** Traiter de manière uniforme les objets simples (un ennemi, un projectile) et les groupes d'objets (une escouade d'ennemis, le niveau entier).
+* **Solution :** Utilisation de l'interface `GameComponent` (dans `model`) qui permet de manipuler une feuille ou un nœud composite de la même façon (ex: appeler `update()` ou `draw()` sur tout le niveau d'un coup).
+* **Implémentation :** `EnemyGroup` contient une liste d'`Enemy` et propage chaque appel ; c'est lui qui gère le déplacement de l'escouade, le rebond sur les bords et la détection des collisions.
 
-### 3. Factory Method (Patron Fabrique)
-* **Localisation :** `js/EnemyFactory.js`
-* **Problème :** Instancier des aliens sans coupler le code client aux classes concrètes (`new SmallAlien()` / `new BigAlien()`).
-* **Solution :** Une classe abstraite `EnemyFactory` définit la méthode fabrique `createEnemy(x, y)`, et chaque sous-classe (`SmallFactory`, `BigFactory`) choisit l'alien à créer. La méthode `createRow(y)` construit une rangée complète.
-* **Implémentation :** Le jeu n'écrit jamais `new SmallAlien()` : il appelle `new SmallFactory().createRow(90)`.
+### 3. Factory Pattern (Patron Fabrique)
+* **Localisation :** `patterns.factory`
+* **Problème :** Instancier des objets complexes (Ennemis, Projectiles, PowerUps) sans coupler le code client aux classes concrètes.
+* **Solution :** Une classe Factory centrale gère la création des entités avec leurs configurations par défaut.
+* **Implémentation :** `EntityFactory.createEnemyGrid(level)` construit toute la formation d'un niveau (gros ennemis sur la première rangée), `createProjectile()` / `createEnemyProjectile()` les tirs, `createPowerUp()` les bonus.
 
 ### 4. Decorator Pattern (Patron Décorateur)
-* **Localisation :** `js/Weapon.js`
-* **Problème :** Ajouter dynamiquement des capacités à l'arme du joueur (double tir, tir puissant) sans modifier la classe `BasicGun` ni créer une explosion de sous-classes.
-* **Solution :** Les bonus "enveloppent" l'arme de base (`WeaponDecorator`), empilant les comportements à l'exécution.
-* **Implémentation :** `DoubleShot` dédouble chaque projectile, `PowerShot` augmente ses dégâts ; les touches `1` et `2` reconstruisent la pile de décorateurs en cours de partie.
+* **Localisation :** `patterns.decorator`
+* **Problème :** Ajouter dynamiquement des responsabilités ou des capacités au vaisseau du joueur (Bouclier, Tir Rapide, Tir Triple, Vitesse) sans modifier la classe `Player` originale ni créer une explosion de sous-classes.
+* **Solution :** Les PowerUps "enveloppent" l'entité joueur pour modifier son comportement (ex: changer la cadence de tir ou la vitesse de déplacement) au moment de l'exécution.
+* **Implémentation :** `PlayerDecorator` délègue tout au joueur enveloppé et expire au bout de 8 secondes ; les bonus peuvent s'empiler (`TripleShotDecorator(RapidFireDecorator(Player))`).
 
 ---
 
@@ -64,32 +59,53 @@ Voici l'arborescence exacte du code source :
 
 ```text
 mini_jeu/
-├── src/main/java/com/example/mini_jeu/
-│   ├── MiniJeuApplication.java          # Point d'entrée de l'application Spring Boot
-│   └── game/
-│       ├── GameController.java           # API REST (config du jeu + classement)
-│       ├── GameProperties.java           # Configuration du jeu (@ConfigurationProperties)
-│       └── LeaderboardService.java       # Classement des scores (stockage en mémoire)
-├── src/main/resources/
-│   ├── application.properties            # Configuration serveur + paramètres du jeu
-│   └── static/
-│       ├── index.html                    # Page du jeu (canvas + panneaux)
-│       ├── css/
-│       │   └── style.css                 # Thème spatial de l'interface
-│       └── js/
-│           ├── app.js                    # Point d'entrée client (config + classement)
-│           ├── Enemy.js                  # Aliens (SmallAlien, BigAlien) + Rectangle
-│           ├── EnemyFactory.js           # Implémentation Factory (Création aliens)
-│           ├── Game.js                   # Contexte du State Pattern (boucle + clavier)
-│           ├── GameState.js              # Implémentation State (Menu, Playing, End)
-│           ├── Wave.js                   # Implémentation Composite (Vague d'aliens)
-│           └── Weapon.js                 # Implémentation Decorator (Bonus d'arme)
-├── src/test/java/com/example/mini_jeu/
-│   ├── MiniJeuApplicationTests.java      # Test de chargement du contexte
-│   └── game/
-│       └── GameControllerTests.java      # Tests de l'API REST (MockMvc)
-├── pom.xml                               # Dépendances Maven (Spring Boot 4.2.1)
-├── HELP.md
+├── src/main/java/tn/client/space_invaders/
+│   ├── controller/
+│   │   └── InputHandler.java       # Gestion des entrées clavier
+│   ├── core/
+│   │   ├── Game.java               # Classe principale (Context du State Pattern)
+│   │   └── GameConfig.java         # Singleton de configuration
+│   ├── main/
+│   │   └── Main.java               # Point d'entrée de l'application
+│   ├── model/
+│   │   ├── GameComponent.java      # Interface (Component du Composite)
+│   │   ├── GameObject.java         # Classe de base
+│   │   ├── Level.java              # Gestion des niveaux
+│   │   ├── PowerUp.java            # Entité bonus
+│   │   └── Projectile.java         # Gestion des tirs
+│   ├── patterns/
+│   │   ├── composite/              # Implémentation Composite (Enemy, EnemyGroup)
+│   │   ├── decorator/              # Implémentation Decorator (Player + PowerUps)
+│   │   ├── factory/                # Implémentation Factory (Création entités)
+│   │   └── state/                  # Implémentation State (Menu, Play, Win...)
+│   ├── services/
+│   │   ├── GameLogger.java         # Service de logs
+│   │   ├── LeaderboardClient.java  # Envoi du score au serveur Spring Boot
+│   │   └── SoundManager.java       # Gestionnaire de sons
+│   └── view/
+│       ├── Assets.java             # Dessin des sprites (vaisseau, aliens, bonus)
+│       ├── HUD.java                # Affichage Tête Haute (Score, Vies)
+│       └── SpaceBackground.java    # Gestion du fond animé
+├── src/main/resources/tn/client/space_invaders/
+│   └── sounds/                     # Effets sonores et musique (WAV générés)
+├── src/test/java/tn/client/space_invaders/
+│   └── patterns/
+│       └── PatternsTests.java      # Tests des patterns (Factory, Composite, Decorator)
+├── server/                         # Module Spring Boot : API REST du classement
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/com/example/mini_jeu/
+│       │   ├── MiniJeuApplication.java
+│       │   └── game/
+│       │       ├── GameController.java      # API REST (config + classement)
+│       │       ├── GameProperties.java      # Configuration du jeu
+│       │       └── LeaderboardService.java  # Classement des scores
+│       └── resources/
+│           ├── application.properties
+│           └── static/                      # Version web (HTML5 canvas) du jeu
+├── tools/
+│   └── generate_sounds.py          # Script de génération des sons
+├── pom.xml                         # Dépendances Maven (JavaFX 25.0.2)
 └── README.md
 ```
 
@@ -97,19 +113,20 @@ mini_jeu/
 
 ## 🎮 Commandes de Jeu
 
-Les contrôles sont gérés par `js/Game.js` (événements `keydown` / `keyup`) et la liste des commandes est exposée par le serveur via `/api/game/config` :
+Les contrôles sont gérés par le module `InputHandler` et sont configurables via le Singleton `GameConfig`. Voici la configuration par défaut :
 
 | Action | Touche (Défaut) |
 | :--- | :--- |
 | **Se Déplacer** | `←` (Gauche) / `→` (Droite) |
 | **Tirer** | `Espace` |
-| **Double tir** | `1` |
-| **Tir puissant** | `2` |
-| **Valider / Démarrer / Rejouer** | `Entrée` |
+| **Pause** | `Echap` (ESC) |
+| **Valider / Démarrer** | `Entrée` |
+
+Les bonus (Bouclier, Tir rapide, Tir triple, Boost de vitesse) tombent après la destruction d'un ennemi : il suffit de les toucher pour les activer.
 
 ---
 
-## 🔌 API REST
+## 🔌 Serveur du classement (module `server/`)
 
 | Méthode | Route | Description |
 | :--- | :--- | :--- |
@@ -118,37 +135,43 @@ Les contrôles sont gérés par `js/Game.js` (événements `keydown` / `keyup`) 
 | `POST` | `/api/leaderboard` | Enregistre un score : `{"name":"Alex","score":120}` → score + rang |
 | `DELETE` | `/api/leaderboard` | Vide le classement |
 
-> ℹ️ Le classement est stocké **en mémoire** : un redémarrage du serveur le réinitialise.
+> ℹ️ Le serveur est **optionnel** : le jeu reste parfaitement jouable sans lui, le score est simplement ignoré.
 
 ---
 
 ## 🛠️ Installation et Lancement
 
 1.  **Prérequis :**
-    * **JDK 25** (version imposée par `pom.xml` : `java.version=25`) — le JDK 17 est suffisant si vous remplacez cette valeur par `17`.
+    * **JDK 21** ou version supérieure (le projet est compilé avec `release 25`).
     * **Maven** (inclus via le wrapper `mvnw`).
-    * Un navigateur web moderne (le client utilise les modules ES et `requestAnimationFrame`).
+    * Un IDE (IntelliJ IDEA recommandé ou Eclipse).
 
 2.  **Cloner le dépôt :**
     ```bash
-    git clone <url-du-depot>
-    cd mini_jeu
+    git clone https://github.com/1Evilshadow1/mini-jeu.git
+    cd mini-jeu
     ```
 
-3.  **Compiler et Lancer :**
+3.  **Compiler et Lancer le jeu :**
     * Ouvrez le projet dans votre IDE.
     * Laissez Maven télécharger les dépendances.
-    * Lancez la classe principale : `src/main/java/com/example/mini_jeu/MiniJeuApplication.java`.
-    * En ligne de commande :
+    * Localisez la classe principale : `src/main/java/tn/client/space_invaders/main/Main.java`.
+    * Exécutez la méthode `main()`, ou en ligne de commande :
       ```bash
       export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
-      ./mvnw spring-boot:run
+      ./mvnw javafx:run
       ```
-    * Ouvrez ensuite **http://localhost:8080** dans votre navigateur.
 
-4.  **Lancer les tests :**
+4.  **Lancer le serveur de classement (optionnel) :**
     ```bash
-    export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
-    ./mvnw test
+    cd server
+    ../mvnw spring-boot:run
+    ```
+    puis ouvrez <http://localhost:8080> pour la version web du jeu.
+
+5.  **Lancer les tests :**
+    ```bash
+    ./mvnw test               # tests des design patterns
+    cd server && ../mvnw test  # tests de l'API REST
     ```
 # mini-jeu
