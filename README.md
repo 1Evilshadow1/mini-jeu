@@ -8,8 +8,8 @@
 
 ## 👥 Membres du Groupe
 
-* **À compléter — Nom Prénom GrpX**
-* **À compléter — Nom Prénom GrpX**
+* ** Mohamed Aziz Taalouch
+* ** Aziz BenOthmen
 
 ---
 
