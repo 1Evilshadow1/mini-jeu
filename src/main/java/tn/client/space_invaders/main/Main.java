@@ -39,7 +39,7 @@ public class Main extends Application {
 		sound.loadSfx("powerup", SOUNDS + "powerup.wav");
 		sound.startMusic(SOUNDS + "spaceinvaders1.wav");
 
-		primaryStage.setTitle("Space Invaders - JavaFX");
+		primaryStage.setTitle("Révision Impossible - JavaFX");
 		primaryStage.setScene(scene);
 		primaryStage.setResizable(true);
 

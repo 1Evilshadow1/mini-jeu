@@ -5,13 +5,21 @@ import javafx.scene.paint.Color;
 import tn.client.space_invaders.view.Assets;
 
 /**
- * Entite bonus qui tombe apres la destruction d'un ennemi. Le type du bonus
- * determine le decorateur applique au joueur.
+ * Entite bonus qui tombe apres la destruction d'une distraction. Le type du bonus
+ * determine le decorateur ou l'effet tunisien applique au joueur.
  */
 public class PowerUp extends GameObject {
 
 	public enum PowerUpType {
-		RAPID_FIRE, SHIELD, TRIPLE_SHOT, SPEED_BOOST
+		RAPID_FIRE,
+		SHIELD, // Bouclier Sidi Mehrez
+		TRIPLE_SHOT,
+		SPEED_BOOST,
+		TELEPORT,
+		LASER,
+		DEFENSE_LINE,
+		DA3WET_EL_OMM, // Elimine tous les ennemis a l'ecran
+		DIPLOMA // Score double
 	}
 
 	private final PowerUpType type;
@@ -19,7 +27,7 @@ public class PowerUp extends GameObject {
 	private boolean active = true;
 
 	public PowerUp(int x, int y, PowerUpType type) {
-		super(x, y, 28, 28);
+		super(x, y, 30, 30);
 		this.type = type;
 	}
 
@@ -56,9 +64,14 @@ public class PowerUp extends GameObject {
 	public static Color colorOf(PowerUpType type) {
 		return switch (type) {
 			case RAPID_FIRE -> Color.ORANGERED;
-			case SHIELD -> Color.CYAN;
+			case SHIELD -> Color.web("#00B4D8"); // Bouclier Sidi Mehrez
 			case TRIPLE_SHOT -> Color.MAGENTA;
 			case SPEED_BOOST -> Color.YELLOW;
+			case TELEPORT -> Color.VIOLET;
+			case LASER -> Color.web("#E63946");
+			case DEFENSE_LINE -> Color.LIMEGREEN;
+			case DA3WET_EL_OMM -> Color.web("#FFBE0B"); // Lumiere doree
+			case DIPLOMA -> Color.web("#2A9D8F"); // Diplome
 		};
 	}
 }

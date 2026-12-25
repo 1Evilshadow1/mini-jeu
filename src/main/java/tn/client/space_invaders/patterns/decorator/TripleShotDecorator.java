@@ -7,7 +7,7 @@ import tn.client.space_invaders.model.Projectile;
 import tn.client.space_invaders.patterns.factory.EntityFactory;
 
 /**
- * Decorateur "Tir triple" : chaque tir genere trois projectiles.
+ * Decorateur "Tir triple" : chaque tir genere trois stylos.
  */
 public class TripleShotDecorator extends PlayerDecorator {
 
@@ -19,8 +19,10 @@ public class TripleShotDecorator extends PlayerDecorator {
 	protected List<Projectile> createProjectiles() {
 		List<Projectile> bullets = new ArrayList<>(super.createProjectiles());
 		int center = decoratedPlayer.getX() + decoratedPlayer.getWidth() / 2 - 2;
-		bullets.add(EntityFactory.createProjectile(center - 18, decoratedPlayer.getY() - 12));
-		bullets.add(EntityFactory.createProjectile(center + 18, decoratedPlayer.getY() - 12));
+		int originY = decoratedPlayer.getShotOriginY();
+		int dy = decoratedPlayer.getShotDy();
+		bullets.add(EntityFactory.createProjectile(center - 18, originY, dy));
+		bullets.add(EntityFactory.createProjectile(center + 18, originY, dy));
 		return bullets;
 	}
 }

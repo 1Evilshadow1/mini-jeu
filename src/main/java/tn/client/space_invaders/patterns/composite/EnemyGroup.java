@@ -13,8 +13,9 @@ import tn.client.space_invaders.model.Projectile;
 import tn.client.space_invaders.patterns.factory.EntityFactory;
 
 /**
- * Noeud composite : une escouade d'ennemis manipulee comme un seul objet.
- * L'escalade descend quand le groupe atteint un bord de l'ecran.
+ * Noeud composite : une escouade de distractions manipulee comme un seul objet.
+ * Gere aussi les comportements speciaux (zigzag manette, ballon rebondissant,
+ * vitesse rapide du cafe, contact ralentissant avec le lit/oreiller).
  */
 public class EnemyGroup implements GameComponent {
 
@@ -42,9 +43,61 @@ public class EnemyGroup implements GameComponent {
 		boolean hitWall = false;
 
 		for (GameComponent child : children) {
-			if (child instanceof GameObject enemy) {
-				enemy.setX(enemy.getX() + speed * direction);
-				if (enemy.getX() <= 0 || enemy.getX() + enemy.getWidth() >= Game.WIDTH) {
+			if (!(child instanceof GameObject obj)) {
+				continue;
+			}
+			if (child instanceof Enemy enemy) {
+				switch (enemy.getType()) {
+					case FOOTBALL -> {
+						// Rebondit librement sur les bords de l'ecran.
+						int nx = enemy.getX() + enemy.getVx();
+						int ny = enemy.getY() + enemy.getVy();
+						if (nx <= 14 || nx + enemy.getWidth() >= Game.WIDTH - 14) {
+							enemy.setVx(-enemy.getVx());
+							nx = Math.max(14, Math.min(Game.WIDTH - 14 - enemy.getWidth(), nx));
+						}
+						if (ny <= 24 || ny + enemy.getHeight() >= Game.HEIGHT - 95) {
+							enemy.setVy(-enemy.getVy());
+							ny = Math.max(24, Math.min(Game.HEIGHT - 95 - enemy.getHeight(), ny));
+						}
+						enemy.setX(nx);
+						enemy.setY(ny);
+					}
+					case CONTROLLER -> {
+						// Se deplace en zigzag.
+						enemy.advancePhase(0.12);
+						int zigzag = (int) Math.round(Math.sin(enemy.getPhase()) * 2.5);
+						enemy.setX(enemy.getX() + speed * direction + zigzag);
+						if (enemy.getX() <= 14 || enemy.getX() + enemy.getWidth() >= Game.WIDTH - 14) {
+							hitWall = true;
+						}
+					}
+					case COFFEE -> {
+						// Petit et rapide : fonce plus vite.
+						enemy.setX(enemy.getX() + (speed + 1) * direction);
+						if (enemy.getX() <= 14 || enemy.getX() + enemy.getWidth() >= Game.WIDTH - 14) {
+							hitWall = true;
+						}
+					}
+					case BED -> {
+						// Lent mais tres resistant.
+						enemy.advancePhase(0.05);
+						int drift = ((int) Math.floor(enemy.getPhase() * 10) % 2 == 0) ? speed * direction : 0;
+						enemy.setX(enemy.getX() + drift);
+						if (enemy.getX() <= 14 || enemy.getX() + enemy.getWidth() >= Game.WIDTH - 14) {
+							hitWall = true;
+						}
+					}
+					default -> {
+						enemy.setX(enemy.getX() + speed * direction);
+						if (enemy.getX() <= 14 || enemy.getX() + enemy.getWidth() >= Game.WIDTH - 14) {
+							hitWall = true;
+						}
+					}
+				}
+			} else {
+				obj.setX(obj.getX() + speed * direction);
+				if (obj.getX() <= 14 || obj.getX() + obj.getWidth() >= Game.WIDTH - 14) {
 					hitWall = true;
 				}
 			}
@@ -53,9 +106,18 @@ public class EnemyGroup implements GameComponent {
 		if (hitWall) {
 			direction *= -1;
 			for (GameComponent child : children) {
-				if (child instanceof GameObject enemy) {
-					enemy.setY(enemy.getY() + dropAmount);
-					enemy.setX(enemy.getX() + speed * direction);
+				if (child instanceof Enemy enemy && enemy.isIndependentMover()) {
+					continue;
+				}
+				if (child instanceof GameObject obj) {
+					if (child instanceof Enemy enemy && enemy.isBoss()) {
+						obj.setX(Math.max(14, Math.min(Game.WIDTH - 14 - obj.getWidth(),
+								obj.getX() + speed * direction)));
+					} else {
+						obj.setY(obj.getY() + dropAmount);
+						obj.setX(Math.max(14, Math.min(Game.WIDTH - 14 - obj.getWidth(),
+								obj.getX() + speed * direction)));
+					}
 				}
 			}
 		}
@@ -78,10 +140,55 @@ public class EnemyGroup implements GameComponent {
 					&& projectile.getY() + projectile.getHeight() > enemy.getY()) {
 
 				if (child instanceof Enemy foe && !foe.takeDamage(1)) {
-					// L'ennemi est touche mais resiste : le projectile est consomme.
 					return true;
 				}
 				iterator.remove();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Verifie si le joueur touche un lit/oreiller (le ralentit temporairement). */
+	public boolean isTouchingBed(int px, int py, int pw, int ph) {
+		for (GameComponent child : children) {
+			if (child instanceof Enemy enemy && enemy.getType() == Enemy.Type.BED) {
+				if (px < enemy.getX() + enemy.getWidth()
+						&& px + pw > enemy.getX()
+						&& py < enemy.getY() + enemy.getHeight()
+						&& py + ph > enemy.getY()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Da3wet el omm : elimine tous les ennemis normaux a l'ecran et inflige
+	 * de gros degats aux boss. Renvoie le nombre d'ennemis detruits.
+	 */
+	public int clearByDa3wetElOmm() {
+		int eliminated = 0;
+		Iterator<GameComponent> iterator = children.iterator();
+		while (iterator.hasNext()) {
+			GameComponent child = iterator.next();
+			if (child instanceof Enemy enemy && enemy.isBoss()) {
+				if (enemy.takeDamage(8)) {
+					iterator.remove();
+					eliminated++;
+				}
+			} else {
+				iterator.remove();
+				eliminated++;
+			}
+		}
+		return eliminated;
+	}
+
+	public boolean hasBoss() {
+		for (GameComponent child : children) {
+			if (child instanceof Enemy enemy && enemy.isBoss()) {
 				return true;
 			}
 		}
@@ -112,6 +219,26 @@ public class EnemyGroup implements GameComponent {
 			bottom = Math.max(bottom, child.getY() + child.getHeight());
 		}
 		return bottom;
+	}
+
+	/** Position verticale du haut de la formation. */
+	public int getTopY() {
+		if (children.isEmpty()) {
+			return 0;
+		}
+		int top = Integer.MAX_VALUE;
+		for (GameComponent child : children) {
+			top = Math.min(top, child.getY());
+		}
+		return top;
+	}
+
+	/** Position verticale moyenne de la formation (permet d'orienter le tir). */
+	public int getCenterY() {
+		if (children.isEmpty()) {
+			return Game.HEIGHT / 2;
+		}
+		return (getTopY() + getBottomY()) / 2;
 	}
 
 	@Override
