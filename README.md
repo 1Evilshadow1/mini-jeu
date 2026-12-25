@@ -161,7 +161,6 @@ Les bonus (Bouclier, Tir rapide, Tir triple, Boost de vitesse) tombent après la
       export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
       ./mvnw javafx:run
       ```
-
 4.  **Lancer le serveur de classement (optionnel) :**
     ```bash
     cd server

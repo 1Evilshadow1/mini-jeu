@@ -23,6 +23,7 @@ public class Player extends GameObject {
 	protected int speed = 6;
 	protected int hp = 1;
 	protected int lastDirection;
+	protected boolean facingDown;
 
 	protected long lastShotTime;
 	protected long shootCooldown = 450;
@@ -60,6 +61,32 @@ public class Player extends GameObject {
 		return Math.max(0, Math.min(Game.WIDTH - width, value));
 	}
 
+	private int clampY(int value) {
+		return Math.max(0, Math.min(Game.HEIGHT - height, value));
+	}
+
+	/** Teleporte le vaisseau vers une position cible (centree sur le curseur). */
+	public void teleportTo(int targetCenterX, int targetCenterY) {
+		this.x = clampX(targetCenterX - width / 2);
+		this.y = clampY(targetCenterY - height / 2);
+	}
+
+	public boolean isFacingDown() {
+		return facingDown;
+	}
+
+	public void setFacingDown(boolean facingDown) {
+		this.facingDown = facingDown;
+	}
+
+	public int getShotOriginY() {
+		return facingDown ? y + height : y - 12;
+	}
+
+	public int getShotDy() {
+		return facingDown ? 12 : -12;
+	}
+
 	/** Tir : respecte le temps de recharge, puis delegue aux decorateurs. */
 	public List<Projectile> shoot() {
 		long now = System.currentTimeMillis();
@@ -75,7 +102,7 @@ public class Player extends GameObject {
 	}
 
 	protected List<Projectile> createProjectiles() {
-		return List.of(EntityFactory.createProjectile(x + width / 2 - 2, y - 12));
+		return List.of(EntityFactory.createProjectile(x + width / 2 - 2, getShotOriginY(), getShotDy()));
 	}
 
 	/** Applique un degat : renvoie true si le joueur est detruit. */
@@ -92,6 +119,7 @@ public class Player extends GameObject {
 		this.x = x;
 		this.y = y;
 		this.hp = 1;
+		this.facingDown = false;
 	}
 
 	// ---- Hooks utilises par les decorateurs -------------------------------
@@ -114,6 +142,6 @@ public class Player extends GameObject {
 
 	@Override
 	public void draw(GraphicsContext gc) {
-		Assets.drawPlayer(gc, x, y, width, height);
+		Assets.drawPlayer(gc, x, y, width, height, facingDown);
 	}
 }

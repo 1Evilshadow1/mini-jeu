@@ -15,6 +15,7 @@ import tn.client.space_invaders.patterns.composite.Enemy;
 import tn.client.space_invaders.patterns.composite.EnemyGroup;
 import tn.client.space_invaders.patterns.decorator.Player;
 import tn.client.space_invaders.patterns.decorator.RapidFireDecorator;
+import tn.client.space_invaders.patterns.decorator.TeleportDecorator;
 import tn.client.space_invaders.patterns.decorator.TripleShotDecorator;
 import tn.client.space_invaders.patterns.factory.EntityFactory;
 
@@ -107,6 +108,30 @@ class PatternsTests {
 		assertTrue(player.hasPowerUp(TripleShotDecorator.class), "le bonus tir triple est detecte");
 		assertTrue(player.hasPowerUp(RapidFireDecorator.class), "le bonus tir rapide est detecte");
 		assertEquals(3, player.shoot().size(), "les bonus s'empilent");
+	}
+
+	@Test
+	void teleportDecoratorMovesAndClampsPlayer() {
+		Player player = new TeleportDecorator(new Player(null, 100, 500, 46, 40));
+
+		assertTrue(player.hasPowerUp(TeleportDecorator.class), "le bonus teleportation est detecte");
+		player.teleportTo(400, 30);
+		assertEquals(400 - 23, player.getX(), "le vaisseau est centre horizontalement sur la cible");
+		assertEquals(30 - 20, player.getY(), "le vaisseau est centre verticalement sur la cible");
+
+		player.teleportTo(-50, -50);
+		assertEquals(0, player.getX(), "la position X reste dans l'ecran");
+		assertEquals(0, player.getY(), "la position Y reste dans l'ecran");
+	}
+
+	@Test
+	void playerBehindEnemiesFiresDownward() {
+		Player player = new TripleShotDecorator(new Player(null, 100, 20, 46, 40));
+		player.setFacingDown(true);
+
+		List<Projectile> shots = player.shoot();
+		assertEquals(3, shots.size(), "le tir triple fonctionne aussi vers le bas");
+		assertTrue(shots.stream().allMatch(p -> p.getDy() > 0), "tous les projectiles vont vers le bas");
 	}
 
 	@Test

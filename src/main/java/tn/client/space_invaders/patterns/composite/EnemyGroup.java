@@ -114,6 +114,26 @@ public class EnemyGroup implements GameComponent {
 		return bottom;
 	}
 
+	/** Position verticale du haut de la formation. */
+	public int getTopY() {
+		if (children.isEmpty()) {
+			return 0;
+		}
+		int top = Integer.MAX_VALUE;
+		for (GameComponent child : children) {
+			top = Math.min(top, child.getY());
+		}
+		return top;
+	}
+
+	/** Position verticale moyenne de la formation (permet d'orienter le tir). */
+	public int getCenterY() {
+		if (children.isEmpty()) {
+			return Game.HEIGHT / 2;
+		}
+		return (getTopY() + getBottomY()) / 2;
+	}
+
 	@Override
 	public void draw(GraphicsContext gc) {
 		for (GameComponent child : children) {

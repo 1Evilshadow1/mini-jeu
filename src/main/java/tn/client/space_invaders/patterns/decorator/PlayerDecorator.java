@@ -105,6 +105,31 @@ public abstract class PlayerDecorator extends Player {
 	}
 
 	@Override
+	public void teleportTo(int targetCenterX, int targetCenterY) {
+		decoratedPlayer.teleportTo(targetCenterX, targetCenterY);
+	}
+
+	@Override
+	public boolean isFacingDown() {
+		return decoratedPlayer.isFacingDown();
+	}
+
+	@Override
+	public void setFacingDown(boolean facingDown) {
+		decoratedPlayer.setFacingDown(facingDown);
+	}
+
+	@Override
+	public int getShotOriginY() {
+		return decoratedPlayer.getShotOriginY();
+	}
+
+	@Override
+	public int getShotDy() {
+		return decoratedPlayer.getShotDy();
+	}
+
+	@Override
 	public long getShootCooldown() {
 		return decoratedPlayer.getShootCooldown();
 	}

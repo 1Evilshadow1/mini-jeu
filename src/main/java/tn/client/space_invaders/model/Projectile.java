@@ -41,4 +41,8 @@ public class Projectile extends GameObject {
 	public boolean isEnemyShot() {
 		return enemyShot;
 	}
+
+	public int getDy() {
+		return dy;
+	}
 }

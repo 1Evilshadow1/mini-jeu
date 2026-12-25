@@ -45,6 +45,11 @@ public class HUD {
 		gc.setFill(Color.YELLOW);
 		if (status.speedBoost()) {
 			gc.fillText("BOOST", Game.WIDTH - 15, y);
+			y += 20;
+		}
+		gc.setFill(Color.VIOLET);
+		if (status.teleport()) {
+			gc.fillText("TELEPORT (CLIC)", Game.WIDTH - 15, y);
 		}
 	}
 
@@ -64,10 +69,16 @@ public class HUD {
 	}
 
 	/** Etat des bonus actifs, resume pour le HUD. */
-	public record PlayerStatus(boolean shield, boolean rapidFire, boolean tripleShot, boolean speedBoost) {
+	public record PlayerStatus(boolean shield, boolean rapidFire, boolean tripleShot, boolean speedBoost,
+			boolean teleport) {
 
 		public static PlayerStatus of(boolean shield, boolean rapidFire, boolean tripleShot, boolean speedBoost) {
-			return new PlayerStatus(shield, rapidFire, tripleShot, speedBoost);
+			return new PlayerStatus(shield, rapidFire, tripleShot, speedBoost, false);
+		}
+
+		public static PlayerStatus of(boolean shield, boolean rapidFire, boolean tripleShot, boolean speedBoost,
+				boolean teleport) {
+			return new PlayerStatus(shield, rapidFire, tripleShot, speedBoost, teleport);
 		}
 	}
 }

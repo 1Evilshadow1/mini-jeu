@@ -44,7 +44,11 @@ public class EntityFactory {
 	}
 
 	public static Projectile createProjectile(int x, int y) {
-		return new Projectile(x, y, -12, false);
+		return createProjectile(x, y, -12);
+	}
+
+	public static Projectile createProjectile(int x, int y, int dy) {
+		return new Projectile(x, y, dy, false);
 	}
 
 	public static Projectile createEnemyProjectile(int x, int y) {

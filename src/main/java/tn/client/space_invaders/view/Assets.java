@@ -21,6 +21,16 @@ public class Assets {
 
 	/** Vaisseau du joueur. */
 	public static void drawPlayer(GraphicsContext gc, int x, int y, int width, int height) {
+		drawPlayer(gc, x, y, width, height, false);
+	}
+
+	/** Vaisseau du joueur (retourne verticalement s'il tire vers le bas). */
+	public static void drawPlayer(GraphicsContext gc, int x, int y, int width, int height, boolean facingDown) {
+		gc.save();
+		if (facingDown) {
+			gc.translate(0, y * 2 + height);
+			gc.scale(1, -1);
+		}
 		gc.setFill(PLAYER_COLOR);
 		gc.fillRect(x + width * 0.35, y + height * 0.3, width * 0.3, height * 0.55);
 
@@ -44,6 +54,20 @@ public class Assets {
 		gc.setFill(Color.ORANGE);
 		gc.fillOval(x + width * 0.18, y + height * 0.92, width * 0.14, height * 0.1);
 		gc.fillOval(x + width * 0.68, y + height * 0.92, width * 0.14, height * 0.1);
+		gc.restore();
+	}
+
+	/** Cible de teleportation affichee a la position du curseur. */
+	public static void drawTeleportTarget(GraphicsContext gc, int x, int y) {
+		gc.save();
+		gc.setStroke(Color.VIOLET);
+		gc.setLineWidth(1.5);
+		gc.strokeOval(x - 14, y - 14, 28, 28);
+		gc.strokeLine(x - 20, y, x - 8, y);
+		gc.strokeLine(x + 8, y, x + 20, y);
+		gc.strokeLine(x, y - 20, x, y - 8);
+		gc.strokeLine(x, y + 8, x, y + 20);
+		gc.restore();
 	}
 
 	/** Alien : les petits sont verts, les gros violets avec des points de vie. */
@@ -98,6 +122,11 @@ public class Assets {
 				double[] arrowX = { x + width * 0.5, x + width * 0.25, x + width * 0.75 };
 				double[] arrowY = { y + height * 0.2, y + height * 0.6, y + height * 0.6 };
 				gc.fillPolygon(arrowX, arrowY, 3);
+			}
+			case TELEPORT -> {
+				gc.setStroke(Color.WHITE);
+				gc.strokeOval(x + width * 0.22, y + height * 0.22, width * 0.56, height * 0.56);
+				gc.fillOval(x + width * 0.4, y + height * 0.4, width * 0.2, height * 0.2);
 			}
 		}
 	}

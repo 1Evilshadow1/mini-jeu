@@ -17,10 +17,12 @@ import tn.client.space_invaders.patterns.decorator.Player;
 import tn.client.space_invaders.patterns.decorator.RapidFireDecorator;
 import tn.client.space_invaders.patterns.decorator.ShieldDecorator;
 import tn.client.space_invaders.patterns.decorator.SpeedBoostDecorator;
+import tn.client.space_invaders.patterns.decorator.TeleportDecorator;
 import tn.client.space_invaders.patterns.decorator.TripleShotDecorator;
 import tn.client.space_invaders.patterns.factory.EntityFactory;
 import tn.client.space_invaders.services.GameLogger;
 import tn.client.space_invaders.services.SoundManager;
+import tn.client.space_invaders.view.Assets;
 import tn.client.space_invaders.view.HUD;
 
 /** Etat principal : la partie en cours (ennemis, tirs, bonus, niveaux). */
@@ -90,6 +92,20 @@ public class PlayingState implements GameState {
 		player.update();
 		player = player.processExpiration();
 		enemies.update();
+
+		// Teleportation au clic souris quand le bonus est actif
+		int[] click = game.getInputHandler().consumeMouseClick();
+		if (click != null && player.hasPowerUp(TeleportDecorator.class)) {
+			player.teleportTo(click[0], click[1]);
+			SoundManager.getInstance().playSfx("powerup");
+			GameLogger.getInstance().info("Teleportation vers (" + click[0] + ", " + click[1] + ")");
+		}
+
+		// Oriente le tir vers le bas si le joueur est passe derriere les ennemis
+		if (!enemies.isEmpty()) {
+			boolean behindEnemies = player.getY() + player.getHeight() / 2 < enemies.getCenterY();
+			player.setFacingDown(behindEnemies);
+		}
 
 		// Tir du joueur
 		if (game.getInputHandler().isActionActive(GameConfig.Action.SHOOT)) {
@@ -203,6 +219,7 @@ public class PlayingState implements GameState {
 			case RAPID_FIRE -> player = new RapidFireDecorator(player);
 			case TRIPLE_SHOT -> player = new TripleShotDecorator(player);
 			case SPEED_BOOST -> player = new SpeedBoostDecorator(player);
+			case TELEPORT -> player = new TeleportDecorator(player);
 		}
 	}
 
@@ -221,12 +238,18 @@ public class PlayingState implements GameState {
 			powerUp.draw(gc);
 		}
 
+		boolean hasTeleport = player.hasPowerUp(TeleportDecorator.class);
+		if (hasTeleport) {
+			Assets.drawTeleportTarget(gc, game.getInputHandler().getMouseX(), game.getInputHandler().getMouseY());
+		}
+
 		hud.drawGameHUD(gc, game.getScore(), currentLevel + 1, game.getLives(),
 				HUD.PlayerStatus.of(
 						player.hasPowerUp(ShieldDecorator.class),
 						player.hasPowerUp(RapidFireDecorator.class),
 						player.hasPowerUp(TripleShotDecorator.class),
-						player.hasPowerUp(SpeedBoostDecorator.class)));
+						player.hasPowerUp(SpeedBoostDecorator.class),
+						hasTeleport));
 	}
 
 	@Override
