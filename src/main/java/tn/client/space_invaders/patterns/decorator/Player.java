@@ -140,6 +140,11 @@ public class Player extends GameObject {
 		// Rien a rafraichir sur le joueur de base.
 	}
 
+	/** Salve automatique generee par une ligne de defense active. */
+	public List<Projectile> shootDefenseVolley() {
+		return Collections.emptyList();
+	}
+
 	@Override
 	public void draw(GraphicsContext gc) {
 		Assets.drawPlayer(gc, x, y, width, height, facingDown);

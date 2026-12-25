@@ -13,6 +13,8 @@ import tn.client.space_invaders.model.Level;
 import tn.client.space_invaders.model.Projectile;
 import tn.client.space_invaders.patterns.composite.Enemy;
 import tn.client.space_invaders.patterns.composite.EnemyGroup;
+import tn.client.space_invaders.patterns.decorator.DefenseLineDecorator;
+import tn.client.space_invaders.patterns.decorator.LaserDecorator;
 import tn.client.space_invaders.patterns.decorator.Player;
 import tn.client.space_invaders.patterns.decorator.RapidFireDecorator;
 import tn.client.space_invaders.patterns.decorator.TeleportDecorator;
@@ -132,6 +134,28 @@ class PatternsTests {
 		List<Projectile> shots = player.shoot();
 		assertEquals(3, shots.size(), "le tir triple fonctionne aussi vers le bas");
 		assertTrue(shots.stream().allMatch(p -> p.getDy() > 0), "tous les projectiles vont vers le bas");
+	}
+
+	@Test
+	void laserDecoratorFiresPiercingBeam() {
+		Player player = new LaserDecorator(new Player(null, 100, 500, 46, 40));
+
+		assertTrue(player.hasPowerUp(LaserDecorator.class), "le bonus laser est detecte");
+		List<Projectile> shots = player.shoot();
+		assertEquals(1, shots.size(), "le laser tire un rayon");
+		assertTrue(shots.get(0).isPiercing(), "le rayon laser est perforant");
+		assertTrue(shots.get(0).getDy() < 0, "le laser monte par defaut");
+	}
+
+	@Test
+	void defenseLineDecoratorFiresSimultaneousVolley() {
+		Player player = new DefenseLineDecorator(new Player(null, 100, 500, 46, 40));
+
+		assertTrue(player.hasPowerUp(DefenseLineDecorator.class), "le bonus ligne de defense est detecte");
+		List<Projectile> volley = player.shootDefenseVolley();
+		assertEquals(DefenseLineDecorator.TURRET_COUNT, volley.size(),
+				"toutes les tourelles tirent simultanement");
+		assertTrue(player.shootDefenseVolley().isEmpty(), "respecte le temps de recharge entre deux salves");
 	}
 
 	@Test

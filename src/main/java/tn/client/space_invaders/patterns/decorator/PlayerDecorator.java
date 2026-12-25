@@ -140,6 +140,11 @@ public abstract class PlayerDecorator extends Player {
 	}
 
 	@Override
+	public List<Projectile> shootDefenseVolley() {
+		return decoratedPlayer.shootDefenseVolley();
+	}
+
+	@Override
 	public void draw(javafx.scene.canvas.GraphicsContext gc) {
 		decoratedPlayer.draw(gc);
 	}

@@ -51,6 +51,11 @@ public class EntityFactory {
 		return new Projectile(x, y, dy, false);
 	}
 
+	/** Rayon laser perforant : traverse plusieurs ennemis en ligne droite. */
+	public static Projectile createLaserBeam(int x, int y, int dy) {
+		return new Projectile(x, y, 8, 48, dy, false, true);
+	}
+
 	public static Projectile createEnemyProjectile(int x, int y) {
 		return new Projectile(x, y, 6, true);
 	}

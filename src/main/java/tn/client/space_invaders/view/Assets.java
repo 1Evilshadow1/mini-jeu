@@ -128,6 +128,18 @@ public class Assets {
 				gc.strokeOval(x + width * 0.22, y + height * 0.22, width * 0.56, height * 0.56);
 				gc.fillOval(x + width * 0.4, y + height * 0.4, width * 0.2, height * 0.2);
 			}
+			case LASER -> {
+				gc.fillRect(x + width * 0.42, y + height * 0.14, width * 0.16, height * 0.72);
+				gc.setStroke(Color.WHITE);
+				gc.strokeLine(x + width * 0.28, y + height * 0.35, x + width * 0.72, y + height * 0.35);
+			}
+			case DEFENSE_LINE -> {
+				gc.setStroke(Color.WHITE);
+				gc.strokeLine(x + width * 0.15, y + height * 0.58, x + width * 0.85, y + height * 0.58);
+				gc.fillOval(x + width * 0.18, y + height * 0.42, width * 0.18, height * 0.24);
+				gc.fillOval(x + width * 0.41, y + height * 0.42, width * 0.18, height * 0.24);
+				gc.fillOval(x + width * 0.64, y + height * 0.42, width * 0.18, height * 0.24);
+			}
 		}
 	}
 }

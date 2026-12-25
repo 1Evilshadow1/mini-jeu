@@ -13,6 +13,8 @@ import tn.client.space_invaders.model.Level;
 import tn.client.space_invaders.model.PowerUp;
 import tn.client.space_invaders.model.Projectile;
 import tn.client.space_invaders.patterns.composite.EnemyGroup;
+import tn.client.space_invaders.patterns.decorator.DefenseLineDecorator;
+import tn.client.space_invaders.patterns.decorator.LaserDecorator;
 import tn.client.space_invaders.patterns.decorator.Player;
 import tn.client.space_invaders.patterns.decorator.RapidFireDecorator;
 import tn.client.space_invaders.patterns.decorator.ShieldDecorator;
@@ -116,6 +118,13 @@ public class PlayingState implements GameState {
 			}
 		}
 
+		// Tir simultane de la ligne de defense si active
+		List<Projectile> defenseShots = player.shootDefenseVolley();
+		if (!defenseShots.isEmpty()) {
+			projectiles.addAll(defenseShots);
+			SoundManager.getInstance().playSfx("shoot");
+		}
+
 		// Tir des ennemis
 		Level level = game.getLevels().get(currentLevel);
 		if (Math.random() < level.enemyFireRate) {
@@ -132,7 +141,9 @@ public class PlayingState implements GameState {
 
 			if (!projectile.isEnemyShot()) {
 				if (enemies.checkCollision(projectile)) {
-					projectile.setActive(false);
+					if (!projectile.isPiercing()) {
+						projectile.setActive(false);
+					}
 					game.addScore(level.scorePerEnemy);
 					SoundManager.getInstance().playSfx("invaderkilled");
 					if (Math.random() < POWERUP_DROP_RATE) {
@@ -220,6 +231,8 @@ public class PlayingState implements GameState {
 			case TRIPLE_SHOT -> player = new TripleShotDecorator(player);
 			case SPEED_BOOST -> player = new SpeedBoostDecorator(player);
 			case TELEPORT -> player = new TeleportDecorator(player);
+			case LASER -> player = new LaserDecorator(player);
+			case DEFENSE_LINE -> player = new DefenseLineDecorator(player);
 		}
 	}
 
@@ -249,7 +262,9 @@ public class PlayingState implements GameState {
 						player.hasPowerUp(RapidFireDecorator.class),
 						player.hasPowerUp(TripleShotDecorator.class),
 						player.hasPowerUp(SpeedBoostDecorator.class),
-						hasTeleport));
+						hasTeleport,
+						player.hasPowerUp(LaserDecorator.class),
+						player.hasPowerUp(DefenseLineDecorator.class)));
 	}
 
 	@Override

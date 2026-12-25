@@ -11,7 +11,7 @@ import tn.client.space_invaders.view.Assets;
 public class PowerUp extends GameObject {
 
 	public enum PowerUpType {
-		RAPID_FIRE, SHIELD, TRIPLE_SHOT, SPEED_BOOST, TELEPORT
+		RAPID_FIRE, SHIELD, TRIPLE_SHOT, SPEED_BOOST, TELEPORT, LASER, DEFENSE_LINE
 	}
 
 	private final PowerUpType type;
@@ -60,6 +60,8 @@ public class PowerUp extends GameObject {
 			case TRIPLE_SHOT -> Color.MAGENTA;
 			case SPEED_BOOST -> Color.YELLOW;
 			case TELEPORT -> Color.VIOLET;
+			case LASER -> Color.RED;
+			case DEFENSE_LINE -> Color.LIMEGREEN;
 		};
 	}
 }
