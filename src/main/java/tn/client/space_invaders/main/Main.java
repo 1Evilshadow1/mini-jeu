@@ -32,12 +32,13 @@ public class Main extends Application {
 		game.getInputHandler().attachToScene(scene);
 
 		SoundManager sound = SoundManager.getInstance();
-		sound.loadSfx("shoot", SOUNDS + "shoot.wav");
-		sound.loadSfx("explosion", SOUNDS + "explosion.wav");
-		sound.loadSfx("invaderkilled", SOUNDS + "invaderkilled.wav");
-		sound.loadSfx("select", SOUNDS + "select.wav");
-		sound.loadSfx("powerup", SOUNDS + "powerup.wav");
-		sound.startMusic(SOUNDS + "spaceinvaders1.wav");
+		sound.loadSfx("shoot", SOUNDS + "");
+		sound.loadSfx("explosion", SOUNDS + "");
+		sound.loadSfx("invaderkilled", SOUNDS + "");
+		sound.loadSfx("defense_line", SOUNDS + "Enregistrement 2026-12-25 192151.mp4");
+		sound.loadSfx("select", SOUNDS + "");
+		sound.loadSfx("powerup", SOUNDS + "");
+		sound.startMusic(SOUNDS + "Fawzi Ben Gamra - om sefseri فوزي بن قمرة - ام السفساري.mp3");
 
 		primaryStage.setTitle("Révision Impossible - JavaFX");
 		primaryStage.setScene(scene);

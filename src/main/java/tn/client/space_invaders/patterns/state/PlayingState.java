@@ -196,7 +196,10 @@ public class PlayingState implements GameState {
 			if (powerUp.checkCollision(player.getX(), player.getY(), player.getWidth(), player.getHeight())) {
 				activatePowerUp(powerUp.getType());
 				powerUp.setActive(false);
-				SoundManager.getInstance().playSfx("powerup");
+				boolean useSpecialSfx = powerUp.getType() == PowerUp.PowerUpType.DEFENSE_LINE
+						|| powerUp.getType() == PowerUp.PowerUpType.LASER
+						|| powerUp.getType() == PowerUp.PowerUpType.DA3WET_EL_OMM;
+				SoundManager.getInstance().playSfx(useSpecialSfx ? "defense_line" : "powerup");
 			}
 			if (!powerUp.isActive()) {
 				powerUpIt.remove();
