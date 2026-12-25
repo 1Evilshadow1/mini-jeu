@@ -19,6 +19,8 @@ public class SoundManager {
 	private static SoundManager instance;
 
 	private final Map<String, AudioClip> effects = new HashMap<>();
+	private final Map<String, Media> mediaEffects = new HashMap<>();
+	private final Map<String, MediaPlayer> activeMediaPlayers = new HashMap<>();
 	private MediaPlayer musicPlayer;
 
 	private SoundManager() {
@@ -31,9 +33,15 @@ public class SoundManager {
 		return instance;
 	}
 
-	/** Charge un effet sonore (chemin relatif aux ressources). */
+	/** Charge un effet sonore (AudioClip ou piste audio d'une video MP4/MP3). */
 	public void loadSfx(String name, String resourcePath) {
 		try {
+			String lower = resourcePath.toLowerCase();
+			String uri = SoundManager.class.getResource(resourcePath).toURI().toASCIIString();
+			if (lower.endsWith(".mp4") || lower.endsWith(".mp3") || lower.endsWith(".m4a")) {
+				mediaEffects.put(name, new Media(uri));
+				return;
+			}
 			File file = new File(SoundManager.class.getResource(resourcePath).toURI());
 			AudioClip clip = new AudioClip(file.toURI().toString());
 			clip.setVolume(GameConfig.getInstance().getSfxVolume());
@@ -48,6 +56,25 @@ public class SoundManager {
 		if (clip != null) {
 			clip.setVolume(GameConfig.getInstance().getSfxVolume());
 			clip.play();
+			return;
+		}
+		Media media = mediaEffects.get(name);
+		if (media != null) {
+			MediaPlayer existing = activeMediaPlayers.get(name);
+			if (existing != null && existing.getStatus() == MediaPlayer.Status.PLAYING) {
+				// Evite de lancer deux fois le meme son en meme temps.
+				return;
+			}
+			MediaPlayer sfxPlayer = new MediaPlayer(media);
+			activeMediaPlayers.put(name, sfxPlayer);
+			sfxPlayer.setVolume(GameConfig.getInstance().getSfxVolume());
+			Runnable cleanup = () -> {
+				activeMediaPlayers.remove(name, sfxPlayer);
+				sfxPlayer.dispose();
+			};
+			sfxPlayer.setOnEndOfMedia(cleanup);
+			sfxPlayer.setOnError(cleanup);
+			sfxPlayer.play();
 		}
 	}
 
@@ -55,7 +82,7 @@ public class SoundManager {
 	public void startMusic(String resourcePath) {
 		try {
 			stopMusic();
-			Media media = new Media(SoundManager.class.getResource(resourcePath).toURI().toString());
+			Media media = new Media(SoundManager.class.getResource(resourcePath).toURI().toASCIIString());
 			musicPlayer = new MediaPlayer(media);
 			musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
 			musicPlayer.setVolume(GameConfig.getInstance().getMusicVolume());

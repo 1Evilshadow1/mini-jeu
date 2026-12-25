@@ -2,6 +2,7 @@ package tn.client.space_invaders.patterns.decorator;
 
 import java.util.List;
 
+import javafx.scene.canvas.GraphicsContext;
 import tn.client.space_invaders.model.Projectile;
 import tn.client.space_invaders.services.GameLogger;
 
@@ -27,7 +28,7 @@ public abstract class PlayerDecorator extends Player {
 		decoratedPlayer.update();
 	}
 
-	/** La position reelle est celle du joueur decoré. */
+	/** La position reelle est celle du joueur decore. */
 	@Override
 	public int getX() {
 		return decoratedPlayer.getX();
@@ -105,6 +106,41 @@ public abstract class PlayerDecorator extends Player {
 	}
 
 	@Override
+	public void teleportTo(int targetCenterX, int targetCenterY) {
+		decoratedPlayer.teleportTo(targetCenterX, targetCenterY);
+	}
+
+	@Override
+	public boolean isFacingDown() {
+		return decoratedPlayer.isFacingDown();
+	}
+
+	@Override
+	public void setFacingDown(boolean facingDown) {
+		decoratedPlayer.setFacingDown(facingDown);
+	}
+
+	@Override
+	public int getShotOriginY() {
+		return decoratedPlayer.getShotOriginY();
+	}
+
+	@Override
+	public int getShotDy() {
+		return decoratedPlayer.getShotDy();
+	}
+
+	@Override
+	public void applySlow(long durationMs) {
+		decoratedPlayer.applySlow(durationMs);
+	}
+
+	@Override
+	public boolean isSlowed() {
+		return decoratedPlayer.isSlowed();
+	}
+
+	@Override
 	public long getShootCooldown() {
 		return decoratedPlayer.getShootCooldown();
 	}
@@ -115,7 +151,12 @@ public abstract class PlayerDecorator extends Player {
 	}
 
 	@Override
-	public void draw(javafx.scene.canvas.GraphicsContext gc) {
+	public List<Projectile> shootDefenseVolley() {
+		return decoratedPlayer.shootDefenseVolley();
+	}
+
+	@Override
+	public void draw(GraphicsContext gc) {
 		decoratedPlayer.draw(gc);
 	}
 }

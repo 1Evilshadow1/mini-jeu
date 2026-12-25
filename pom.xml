@@ -12,7 +12,7 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<javafx.version>25.0.2</javafx.version>
-		<mainClass>tn.client.space_invaders.main.Main</mainClass>
+		<mainClass>tn.client.space_invaders.main.Launcher</mainClass>
 		<junit.version>5.10.2</junit.version>
 	</properties>
 

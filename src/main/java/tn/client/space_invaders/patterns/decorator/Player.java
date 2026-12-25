@@ -12,10 +12,9 @@ import tn.client.space_invaders.patterns.factory.EntityFactory;
 import tn.client.space_invaders.view.Assets;
 
 /**
- * Joueur de base (composant "Concrete" du Decorator Pattern).
+ * Etudiant tunisien (composant "Concrete" du Decorator Pattern).
  * Toutes les capacites sont exposees sous forme de methodes surchargeables
- * (createProjectiles, getShootCooldown...) pour que les decorateurs
- * puissent les modifier a l'execution.
+ * pour que les decorateurs puissent les modifier a l'execution.
  */
 public class Player extends GameObject {
 
@@ -23,6 +22,8 @@ public class Player extends GameObject {
 	protected int speed = 6;
 	protected int hp = 1;
 	protected int lastDirection;
+	protected boolean facingDown;
+	private long slowedUntil;
 
 	protected long lastShotTime;
 	protected long shootCooldown = 450;
@@ -38,15 +39,25 @@ public class Player extends GameObject {
 			return;
 		}
 		lastDirection = 0;
+		int moveSpeed = isSlowed() ? Math.max(2, speed / 2) : speed;
 		if (game.getInputHandler().isActionActive(GameConfig.Action.LEFT)) {
-			x -= speed;
+			x -= moveSpeed;
 			lastDirection = -1;
 		}
 		if (game.getInputHandler().isActionActive(GameConfig.Action.RIGHT)) {
-			x += speed;
+			x += moveSpeed;
 			lastDirection = 1;
 		}
 		x = clampX(x);
+	}
+
+	/** Ralentit temporairement le joueur (au contact d'un lit/oreiller). */
+	public void applySlow(long durationMs) {
+		this.slowedUntil = Math.max(this.slowedUntil, System.currentTimeMillis() + durationMs);
+	}
+
+	public boolean isSlowed() {
+		return System.currentTimeMillis() < slowedUntil;
 	}
 
 	/** Deplacement supplementaire (utilise par le decorateur Speed Boost). */
@@ -57,7 +68,33 @@ public class Player extends GameObject {
 	}
 
 	private int clampX(int value) {
-		return Math.max(0, Math.min(Game.WIDTH - width, value));
+		return Math.max(14, Math.min(Game.WIDTH - 14 - width, value));
+	}
+
+	private int clampY(int value) {
+		return Math.max(0, Math.min(Game.HEIGHT - height, value));
+	}
+
+	/** Teleporte le joueur vers une position cible (centree sur le curseur). */
+	public void teleportTo(int targetCenterX, int targetCenterY) {
+		this.x = Math.max(0, Math.min(Game.WIDTH - width, targetCenterX - width / 2));
+		this.y = clampY(targetCenterY - height / 2);
+	}
+
+	public boolean isFacingDown() {
+		return facingDown;
+	}
+
+	public void setFacingDown(boolean facingDown) {
+		this.facingDown = facingDown;
+	}
+
+	public int getShotOriginY() {
+		return facingDown ? y + height : y - 16;
+	}
+
+	public int getShotDy() {
+		return facingDown ? 12 : -12;
 	}
 
 	/** Tir : respecte le temps de recharge, puis delegue aux decorateurs. */
@@ -75,10 +112,10 @@ public class Player extends GameObject {
 	}
 
 	protected List<Projectile> createProjectiles() {
-		return List.of(EntityFactory.createProjectile(x + width / 2 - 2, y - 12));
+		return List.of(EntityFactory.createProjectile(x + width / 2 - 2, getShotOriginY(), getShotDy()));
 	}
 
-	/** Applique un degat : renvoie true si le joueur est detruit. */
+	/** Applique un degat : renvoie true si le joueur perd sa concentration. */
 	public boolean takeHit() {
 		hp--;
 		return hp <= 0;
@@ -92,6 +129,8 @@ public class Player extends GameObject {
 		this.x = x;
 		this.y = y;
 		this.hp = 1;
+		this.facingDown = false;
+		this.slowedUntil = 0;
 	}
 
 	// ---- Hooks utilises par les decorateurs -------------------------------
@@ -112,8 +151,13 @@ public class Player extends GameObject {
 		// Rien a rafraichir sur le joueur de base.
 	}
 
+	/** Salve automatique generee par une ligne de defense active. */
+	public List<Projectile> shootDefenseVolley() {
+		return Collections.emptyList();
+	}
+
 	@Override
 	public void draw(GraphicsContext gc) {
-		Assets.drawPlayer(gc, x, y, width, height);
+		Assets.drawPlayer(gc, x, y, width, height, facingDown);
 	}
 }

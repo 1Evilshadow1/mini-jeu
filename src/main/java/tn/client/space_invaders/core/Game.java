@@ -92,8 +92,8 @@ public class Game {
 	public List<Level> initializeLevels() {
 		levels = new ArrayList<>();
 		levels.add(new Level(1, 3, 8, 90, 70, 70, 55, 1, 0.012, 100));
-		levels.add(new Level(2, 4, 9, 80, 70, 70, 50, 2, 0.018, 150));
-		levels.add(new Level(3, 5, 10, 60, 70, 70, 45, 3, 0.025, 200));
+		levels.add(new Level(2, 2, 6, 150, 70, 80, 55, 1, 0.006, 150));
+		levels.add(new Level(3, 2, 5, 180, 70, 90, 55, 1, 0.006, 200));
 		return levels;
 	}
 
