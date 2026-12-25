@@ -49,8 +49,8 @@ public class Enemy extends GameObject {
 		return switch (type) {
 			case BIG -> 3;
 			case BED -> 4;
-			case BOSS_EXAM -> 18;
-			case BOSS_RATTRAPAGE -> 26;
+			case BOSS_EXAM -> 10;
+			case BOSS_RATTRAPAGE -> 8;
 			default -> 1;
 		};
 	}

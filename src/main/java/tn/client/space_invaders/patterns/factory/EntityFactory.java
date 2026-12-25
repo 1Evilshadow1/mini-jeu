@@ -41,11 +41,6 @@ public class EntityFactory {
 						level.startY + row * level.rowSpacing, w, h, type));
 			}
 		}
-		// Ajoute un ballon de foot rebondissant sur les niveaux >= 2.
-		if (level.levelNumber >= 2) {
-			group.add(createEnemy(Game.WIDTH / 2 - 20, level.startY + level.numRows * level.rowSpacing + 10,
-					36, 36, Enemy.Type.FOOTBALL));
-		}
 		return group;
 	}
 
@@ -59,14 +54,14 @@ public class EntityFactory {
 		if (row == 2) {
 			return Enemy.Type.COFFEE;
 		}
-		return (col % 3 == 0) ? Enemy.Type.FOOTBALL : Enemy.Type.PHONE;
+		return Enemy.Type.PHONE;
 	}
 
 	/** Cree le boss de fin de niveau ("L'Examen" ou "Le Rattrapage"). */
 	public static EnemyGroup createBossWave(int levelNumber, int totalLevels) {
 		EnemyGroup group = new EnemyGroup();
 		boolean finalBoss = levelNumber >= totalLevels;
-		group.setSpeed(finalBoss ? 3 : 2);
+		group.setSpeed(1);
 		Enemy.Type bossType = finalBoss ? Enemy.Type.BOSS_RATTRAPAGE : Enemy.Type.BOSS_EXAM;
 		group.add(createEnemy(Game.WIDTH / 2 - 80, 95, 160, 74, bossType));
 		return group;

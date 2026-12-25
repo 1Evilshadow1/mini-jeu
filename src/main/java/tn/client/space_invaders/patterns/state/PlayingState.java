@@ -147,7 +147,7 @@ public class PlayingState implements GameState {
 
 		// Tir des distractions / boss
 		Level level = game.getLevels().get(currentLevel);
-		double fireRate = bossSpawned ? level.enemyFireRate * 2.2 : level.enemyFireRate;
+		double fireRate = bossSpawned ? level.enemyFireRate * 1.1 : level.enemyFireRate;
 		if (Math.random() < fireRate) {
 			Projectile shot = enemies.shootRandom();
 			if (shot != null) {
