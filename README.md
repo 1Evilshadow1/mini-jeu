@@ -6,12 +6,8 @@
 
 ![Aperçu du jeu Révision Impossible](<./Capture d'écran 2026-12-25 215245.png>)
 
-| Branche | Java | JavaFX | Design Patterns |
-| :---: | :---: | :---: | :---: |
-| **`Tunisie`** | **`25`** | **`25.0.2`** | **`4 + Singletons`** |
 
-> **Module** : Design Patterns  
-> **Année Universitaire** : 2025 - 2026  
+
 > **Équipe** : **Mohamed Aziz Taalouch** & **Aziz BenOthmen**
 
 ---
@@ -63,24 +59,6 @@ Chaque distraction détruite peut laisser tomber un bonus (**25 %** de chance). 
 
 ---
 
-## 🏗️ Architecture & Design Patterns
-
-Le projet repose sur **4 Design Patterns majeurs** (dans `tn.client.space_invaders.patterns`), complétés par des Singletons (`GameConfig`, `SoundManager`, `GameLogger`) :
-
-```mermaid
-flowchart LR
-    Game["Game (Context)"] --> State["State Pattern\nMenu / Playing / Pause\nWin / GameOver"]
-    State --> Factory["Factory Pattern\nEntityFactory"]
-    State --> Composite["Composite Pattern\nEnemyGroup & Enemy"]
-    State --> Decorator["Decorator Pattern\nPlayer + 8 Decorators"]
-```
-
-1. **State Pattern (`patterns.state`)** — `Game` délègue chaque écran (`MenuState`, `PlayingState`, `OptionsState`, `ControlsState`, `WinState`, `GameOverState`, …) à un état dédié.
-2. **Composite Pattern (`patterns.composite` & `model.GameComponent`)** — `EnemyGroup` regroupe les `Enemy` (distractions et boss), pilote le déplacement de l'escouade, les mouvements indépendants (`FOOTBALL`), le rebond et `clearByDa3wetElOmm()`.
-3. **Factory Pattern (`patterns.factory`)** — `EntityFactory` centralise la création du joueur, des formations d'ennemis, des projectiles (classiques et laser) et des 9 types de PowerUps.
-4. **Decorator Pattern (`patterns.decorator`)** — `PlayerDecorator` enveloppe dynamiquement `Player` pour cumuler les effets à l'exécution (`Shield`, `RapidFire`, `TripleShot`, `SpeedBoost`, `Teleport`, `Laser`, `DefenseLine`, `Diploma`).
-
----
 
 ## 🎮 Commandes
 
@@ -143,26 +121,6 @@ git checkout Tunisie
   ```
   *(Sur Windows PowerShell : `.\mvnw.cmd javafx:run`)*
 
-### 3. Lancer le serveur de classement *(optionnel)*
-```bash
-cd server
-../mvnw spring-boot:run
-```
-| Méthode | Route | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/game/config` | Configuration du jeu |
-| `GET` | `/api/leaderboard` | Liste des meilleurs scores |
-| `POST` | `/api/leaderboard` | Enregistre un score (`{"name":"Etudiant","score":120}`) |
-| `DELETE` | `/api/leaderboard` | Vide le classement |
 
-> ℹ️ Le jeu fonctionne parfaitement sans serveur : si l'API n'est pas lancée, l'envoi du score est simplement ignoré.
-
-### 4. Lancer les tests
-```bash
-./mvnw test                # Tests des Design Patterns
-cd server && ../mvnw test  # Tests de l'API REST
-```
-
----
 
 *Yalla, bon jeu… et n'oublie pas de réviser pour de vrai après !* 🇹🇳🎓
